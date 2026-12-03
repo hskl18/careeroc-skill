@@ -1,8 +1,15 @@
 # careeroc
 
 A job search skill for your agent.
+Job boards copy postings and keep them up after a role closes or changes, so an answer built on a copy can send you to a dead or different job.
 It checks each job against the official posting, shows fit and gaps, and stays quiet when nothing qualifies.
 It is in beta.
+
+- "Should I apply?" with a job link gets a verdict, fit, and gaps, checked against the official posting or marked unverified when it cannot reach one.
+- It picks your best existing resume version for a role, or none.
+- It drafts first-person answers to application questions from your confirmed facts.
+- It runs discovery over the sources you declare, within the budgets you set.
+- It never submits an application or contacts anyone without your approval.
 
 Website: https://www.careeroc.com
 
