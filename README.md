@@ -62,6 +62,8 @@ Put your own rules, such as whether your agent may fill in application forms, un
 | Delivery that sends each job once | The same contract; you bring the channel |
 
 Without web access, postings are marked unverified.
+The [scheduled workflow](skills/careeroc/references/scheduled.md) calls for a recovery attempt or an alert after two consecutive login blocks.
+By default it groups eligibility questions for review after seven days and expires unresolved recommendations after fourteen days.
 It never submits applications, uploads files to employers, or contacts anyone without your approval.
 Your agent's model sees what you give it, including your resume.
 

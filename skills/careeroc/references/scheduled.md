@@ -9,6 +9,8 @@ Do not create or alter a schedule as a side effect of using this skill.
 Use a stable run ID, an attempt ID, a UTC start time, and the profile, preference, policy, and source-registry versions.
 Check the selected workspace's audit, source freshness, cached resume facts, and policy changes before relying on cached decisions.
 Reload changed authoritative rules and report policy drift.
+Check the private profile against the current resume inventory, start-date constraints, submission permissions and definitions of experience metrics.
+If they disagree, flag the conflict and hold affected decisions until the user resolves it.
 Reuse existing validated helpers instead of recreating pipeline mechanics in an agent prompt.
 
 Record one idempotent telemetry event for each logical run, updating it when a retry resumes that run.
@@ -29,6 +31,15 @@ Preserve raw observations, parser versions, source health, and complete/partial 
 Validate the published snapshot's version, hash, and expected source families.
 If coverage is incomplete, publish only a clearly marked partial view when the configured pipeline permits it.
 Do not stage personal recommendations or write personal outcomes in inventory mode.
+
+## Login interruptions
+
+In inventory and discovery, count consecutive login walls per source across distinct scheduled rounds.
+Retries within a round count once and a successful fetch resets the count.
+On the second and each later consecutive blocked round, use an already authorized session refresh if available and verify that the source returns the expected postings page.
+If access still fails or requires user intervention, report the affected source, lost coverage and required action that round, even in quiet mode.
+Keep coverage incomplete until a verified fetch succeeds.
+Never bypass a challenge or handle sign-in outside the host's permissions.
 
 ## Discovery
 
@@ -71,6 +82,18 @@ If a required adapter cannot load, stop before mutation and report unavailable c
 Reconcile only source closure, explicit user outcomes, and history evidence supported by the current policy.
 Do not recreate sheets or records the user removed.
 Repairs and row removal require their own authorization, stable-identity checks, backups, and readback.
+
+For unresolved eligibility, default to `needs_eligibility_review` and withhold the recommendation.
+Record the missing fact and original entry time separately from posting verification retries.
+Unless the user specifies a different review policy, apply these rules in order on each audit.
+
+1. Resolve entries with new evidence or a user decision through the normal eligibility checks.
+2. At 14 days or later, expire unresolved recommendations from active review, preserving the record and unknown eligibility.
+3. From day 7 through day 13, batch the remaining unresolved cases for the user, one line per job with the question that would settle it.
+   Track the request to avoid sending the same batch twice.
+
+Retries never restart the clock.
+Expiry does not close the posting, mark an application or consume annual delivery history.
 
 ## Market report
 
