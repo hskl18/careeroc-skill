@@ -3,6 +3,7 @@
 The host supplies scheduling; this reference defines run responsibilities.
 Select one mode per invocation and read only its source policy and relevant state.
 If the eligibility audit is overdue, also apply the queue audit rules for eligibility in this invocation, within the host’s permissions and private review policy.
+In inventory mode, leave newly eligible roles for the next discovery or retry run to stage.
 Do not create or alter a schedule as a side effect of using this skill.
 
 ## Boot and telemetry
