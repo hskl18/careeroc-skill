@@ -2,6 +2,7 @@
 
 The host supplies scheduling; this reference defines run responsibilities.
 Select one mode per invocation and read only its source policy and relevant state.
+If the eligibility audit is overdue, also apply the queue audit rules for eligibility in this invocation, within the host’s permissions and private review policy.
 Do not create or alter a schedule as a side effect of using this skill.
 
 ## Boot and telemetry
@@ -37,6 +38,7 @@ Do not stage personal recommendations or write personal outcomes in inventory mo
 In inventory and discovery, count consecutive login walls per source across distinct scheduled rounds.
 Retries within a round count once and a successful fetch resets the count.
 On the second and each later consecutive blocked round, use an already authorized session refresh if available and verify that the source returns the expected postings page.
+Report a failed refresh in the same round even if the verification fetch succeeds, stating whether coverage recovered.
 If access still fails or requires user intervention, report the affected source, lost coverage and required action that round, even in quiet mode.
 Keep coverage incomplete until a verified fetch succeeds.
 Never bypass a challenge or handle sign-in outside the host's permissions.
@@ -46,6 +48,8 @@ Never bypass a challenge or handle sign-in outside the host's permissions.
 Query a fresh shared inventory before repeating source enumeration.
 Refresh profile or resume evidence only when its version is stale.
 Apply confirmed eligibility, location, role, industry, seniority, and quality gates, then check relevant recommendation, pending, and application identities.
+When a verified posting otherwise qualifies but personal eligibility is unknown, create or update one private review entry by job identity before staging.
+Store the missing fact, preserve the first entry time and withhold the role from delivery.
 Use private opened-link history only when the user has enabled that signal; do not expose unrelated history.
 Use configured verification budgets and official ATS endpoints or permitted page tools.
 Probe a failing access path once when useful rather than spending the entire budget on repeated empty pages.
@@ -59,6 +63,7 @@ Claim only due identities within configured run/day budgets and reclaim expired 
 Recheck current history, pending decisions, source state, profile, and exclusions before repeating verification.
 Record methods, distinct attempts, failure reasons, next retry, and expiry.
 Finalize source availability and personal eligibility separately.
+Use the same review entry rule as discovery when verification succeeds but personal eligibility stays uncertain.
 Stage newly qualifying roles through the same normal staging path.
 Keep failed or expired verification as unverified, not a permanent delivered recommendation or invented closure.
 Release claims and locks on every exit path and report unresolved counts.
@@ -85,12 +90,14 @@ Repairs and row removal require their own authorization, stable-identity checks,
 
 For unresolved eligibility, default to `needs_eligibility_review` and withhold the recommendation.
 Record the missing fact and original entry time separately from posting verification retries.
-Unless the user specifies a different review policy, apply these rules in order on each audit.
+Unless the user specifies a different review policy, audit at least daily and catch up on the next scheduled run after a missed audit.
+Apply these rules in order.
 
 1. Resolve entries with new evidence or a user decision through the normal eligibility checks.
-2. At 14 days or later, expire unresolved recommendations from active review, preserving the record and unknown eligibility.
-3. From day 7 through day 13, batch the remaining unresolved cases for the user, one line per job with the question that would settle it.
-   Track the request to avoid sending the same batch twice.
+2. At seven days or later, send each outstanding question once in a batch, one line per job.
+   Record successful delivery and keep newly batched questions open until at least 24 hours.
+3. At fourteen days or later, expire only unresolved recommendations whose questions were delivered at least 24 hours earlier.
+   Preserve the record and its unknown eligibility.
 
 Retries never restart the clock.
 Expiry does not close the posting, mark an application or consume annual delivery history.
